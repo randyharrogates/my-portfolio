@@ -370,3 +370,10 @@ The script reads the plaintext SVG files from `/secrets/`, encrypts each with th
 5. Render `<LockedDiagram diagramId="your-id" ariaLabel="…" requestEmail="…" />` from the page that needs it.
 
 Other project detail pages don't have diagrams because their architectures are too sparse to justify one.
+
+## Content rules (authoritative source)
+
+What the site may and may not say lives in Randy's career golden source:
+`~/projects/personal/ai-agents/jarvis/vault/career/profile.md` § "Public portfolio rules", plus the
+per-role "never claim" notes in `vault/career/roles/*.md`. Check them before editing any copy,
+timeline, project page or the résumé PDF. `src/data/portfolio.ts` must match the vault, never the reverse.
