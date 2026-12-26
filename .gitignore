@@ -11,6 +11,9 @@
 # production
 /build
 
+# npm run verify: its build, pictures and measurements
+/.verify/
+
 # misc
 .DS_Store
 .env.local
