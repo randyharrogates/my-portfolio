@@ -185,18 +185,15 @@ See `feedback_glb_export_pitfalls.md` in user memory for the full 5-pitfall cata
 - A landmark whose GLB-embedded image average differs from its on-disk PNG (packed_files stale).
 - A landmark with per-component `convertToNodeMaterials` that diverges from skills' (safety belts mean the pipeline is broken).
 
-## /hall quality bar — Genshin-inspired stylized (LOCKED 2026-05-15, REPLACES Witcher-2-tier photoreal)
+## /hall quality bar — Genshin-inspired stylized (locked 2026-05-15)
 
 **Rule:** every `/hall` asset targets **Genshin Impact-inspired stylized quality** within WebGPU's browser ceiling — specifically the Inazuma sakura-dusk and Sumeru cyan-magic palette range (Genshin's own dusk/magenta moods, NOT the bright-daytime Liyue/Mondstadt look). Hand-painted faceted cliffs, hand-painted trees with brown trunks + rounded saturated foliage clusters, hand-painted grass blades, hand-painted faceted rocks, cartoon-stylized cyan water with foam edges, painterly sky with painted clouds.
 
 **The honest ceiling:** ~60-70% of Genshin's visual impact, executed at "Genshin-inspired stylized" tier — NOT "Genshin-tier" (miHoYo had hundreds of artists + $200M+ + 5 years; we are one person + Claude Code + 5-7 months + GitHub Pages + 30 MB bundle). The aim is "this clearly references Genshin's art language" not "this is mistaken for Genshin."
 
-**User commit 2026-05-15:** 5-7 months focused solo work, scope = hub + 6 satellite islands. Replaces the earlier 4-6 month commit to Witcher-2-tier photoreal (that target killed for being unachievable under the substrate + bundle constraints).
+**Scope (Randy, 2026-05-15):** hub + 6 satellite islands.
 
-**Why the photoreal target died:**
-- 4 days + 53 commits chasing "Witcher 2-tier photoreal" produced: river that reads as a black void, waterfall that reads as a featureless white tube, hub disc that still reads as low-poly despite procedural Perlin noise, 181 MB bundle (6× over budget), and a style clash between photoreal-ambition terrain + cartoon buildings + Tron-grid backdrop + Vegas-neon signs + Pixar-orange lava cracks.
-- The substrate (R3F + WebGPU + Mac + Chrome) cannot ship the missing AAA ingredients — no real volumetric fog, no SSR, no tessellation, no PCSS soft shadows, no real-time GI. Every "AAA stack" attempt was a workaround for a missing primitive.
-- A stylized target plays to the substrate's actual strengths: flat-lit baked textures, painterly post, cheap geometry, low texture budget.
+**Why not photoreal:** the browser stack (R3F + WebGPU) has no volumetric fog, SSR, tessellation, soft shadows or real-time GI, and a serious photoreal attempt still read as low-poly at six times the bundle budget. Painted surfaces play to what it does well: baked textures, painterly post, cheap geometry.
 
 **How to apply:**
 - Default mental model: when proposing any /hall asset, ask **"is this clearly in the Genshin Inazuma-sakura-dusk OR Sumeru-cyan-magic art language?"** If no, propose a more painterly version.
@@ -204,7 +201,7 @@ See `feedback_glb_export_pitfalls.md` in user memory for the full 5-pitfall cata
 - "Realism" exists only in proportion, scale, and silhouette — surfaces, lighting, and colour are all painterly.
 - Will-it-read-from-orbit (~80m camera) still matters — but the test changes: at 80m a Genshin scene reads as **coherent colour blocks with painted edge lighting**, not as photoreal microdetail. Scale features for orbital readability accordingly (saturated palette, bold silhouettes, visible foam edges).
 
-**Specific consequences (replaces all prior asset-tier rules):**
+**Specific consequences:**
 - Water (waterfall, river, pond) — cartoon shader: UV-scroll cyan base + soft caustic noise + foam edges + fresnel rim. NO planar reflector, NO multi-layer photoreal normal stack, NO GPU-instanced particle spray, NO wet-rock shader. See water pipeline section below.
 - Rocks — faceted grey/blue blocks with painted highlight + shadow strokes baked in. NO photoreal PBR normal/roughness/AO stack.
 - Trees — Genshin-style brown trunks + rounded foliage clusters (sakura-pink, saturated-green, or autumn-red variants). NO real branch geometry + bark normals + leaf-card-alpha + wind shader.
@@ -216,7 +213,7 @@ See `feedback_glb_export_pitfalls.md` in user memory for the full 5-pitfall cata
 - The existing pink-tiered pagoda house at /aboutme is kept AS-IS — its hand-cartoon style is different from the surrounding Genshin terrain. User pre-acknowledged this. Do NOT re-author the pagoda to "match" — it stays as the playful style-clash element.
 - The grey mecha-wreck at /projects is kept (silhouette only). Its orange vibranium cracks are **recolored to cyan crystal veins** to align with the Genshin energy palette. This reads as "Khaenri'ah ruin in a fantasy world" — sci-fi crash in Genshin's universe — which Genshin's own canon supports.
 
-## /hall aesthetic — Genshin Inazuma-sakura-dusk + Sumeru-cyan-magic palettes (LOCKED 2026-05-15, REPLACES brightened-photoreal-AAA + Wakandan-dusk + Path-A)
+## /hall aesthetic — Genshin Inazuma-sakura-dusk + Sumeru-cyan-magic palettes (locked 2026-05-15)
 
 **The locked aesthetic — Genshin's own dusk/magenta range, NOT bright daytime, NOT photoreal:**
 
@@ -265,11 +262,11 @@ Two palette families to pull from. Pick one as the dominant tone per landmark sc
 - All `landmark-*.glb` — re-bake under the new hand-painted Cycles config.
 - All neon-Vegas signboards → wooden directional signs.
 
-## /hall water pipeline — Genshin stylized cartoon water (LOCKED 2026-05-15, REPLACES full-AAA-stack)
+## /hall water pipeline — Genshin stylized cartoon water (locked 2026-05-15)
 
 **Locked rule:** all water surfaces (waterfall, river, pond, fountain, basin) ship as a single **cartoon stylized water shader** — Genshin Impact's water language, NOT photoreal PBR.
 
-**The cartoon water shader (single layer, ~80% LOC reduction from the AAA stack):**
+**The cartoon water shader (single layer):**
 
 1. **Authored static mesh** in Blender at 2-4k verts (not 5-15k — we don't need photoreal sheet displacement). Shape matches the average flow path.
 2. **TSL shader** with these layers only:
@@ -280,41 +277,11 @@ Two palette families to pull from. Pick one as the dominant tone per landmark sc
    - Optional sakura-petal particles drifting on the surface (Inazuma palette) OR fairy-light glints (Sumeru palette) — sparse, billboard quads, decorative
 3. **Multi-stream painted waterfall** (for /skills cascade): 2-3 painted ribbon meshes side-by-side, each UV-scrolling at slightly different speeds. NO particle spray, NO mist plane, NO wet-rock shader.
 
-**What's KILLED from the prior AAA stack:**
-- ~~3-4 scrolling photoreal normal maps at different scales~~ — replaced by single painted tile texture
-- ~~Flow-direction RG texture~~ — replaced by uniform-direction scroll along mesh UV
-- ~~Gerstner wave perturbation~~ — Genshin water doesn't displace, it's a painted surface
-- ~~Beckmann specular~~ — replaced by painted highlight strokes baked into the texture
-- ~~GPU-instanced particle spray (2000-5000 droplets)~~ — DELETE `WaterfallSpray.tsx`
-- ~~Planar mist mesh~~ — DELETE
-- ~~Wet-rock shader on neighbouring stones~~ — DELETE
-- ~~Planar reflector~~ — DELETE
-- ~~FLIP-baked or hand-painted RG flow textures~~ — replaced by uniform UV scroll
-- ~~Custom-shaped multi-stream cliff geometry that channels flow naturally~~ — replaced by 2-3 simple painted ribbons
+Leave out scrolling normal maps, flow-direction textures, vertex displacement, particle spray, mist planes, wet-rock shaders and planar reflectors: the photoreal stack built from them rendered as a black river and a white tube. Do not reopen this choice.
 
-**Why cartoon, not photoreal:**
-- The AAA-stack pipeline shipped a black-void river and a featureless white-tube waterfall after 4 days. The substrate cannot deliver photoreal water without the missing AAA primitives (real volumetric fog, SSR, tessellation).
-- Genshin water on Switch hardware (weaker than browser WebGPU in some respects) reads as gorgeous water — proof that cartoon-stylized water is achievable on tighter constraints than ours.
-- Cartoon water plays to the substrate's strengths (flat baked textures, cheap UV scroll, cheap blend) and avoids the photoreal trap entirely.
+## /hall master Blender file + connections.glb architecture (locked 2026-05-14)
 
-**Iteration history (for context, do not re-litigate):**
-- 2026-05-13: pre-rendered Cycles → video billboard → flat in 3D
-- 2026-05-14 AM: TSL-displaced mesh + procedural flow → 15% quality
-- 2026-05-14 PM: proposed VAT → wrong tool
-- 2026-05-14 PM: full AAA stack → shipped a black void
-- **2026-05-15 (current): cartoon-stylized Genshin water — locked**
-
-**Files affected (Phase 1 of the Genshin pivot):**
-- `src/landing/Hall/photorealWater.ts` → rename to `stylizedWater.ts`, gut + rewrite as cartoon shader. ~80% LOC reduction.
-- `src/landing/Hall/WaterfallSpray.tsx` → DELETE
-- `src/landing/Hall/WaterfallDroplets.tsx` → DELETE
-- `src/landing/Hall/PlanarReflector.tsx` → DELETE
-- `src/landing/Hall/WaterfallTSL.tsx` → rewrite as multi-stream painted ribbon, OR fold into stylizedWater
-- `src/landing/Hall/Connections.tsx` → drop AAA-stack mesh routing (river_bank, river_grass, river_pebble, river_bedrock, river_bush, river_boulder), simplify to cartoon-water + foam-edge routing.
-
-## /hall master Blender file + connections.glb architecture (locked 2026-05-14, content target revised 2026-05-15)
-
-Cross-landmark assets — currently the river-of-life (skills → projects → about), bridges and paths in future — live in **`blender/hall-master.blend`** + **`connections.glb`**, separate from per-landmark assets. **The architecture survives the 2026-05-15 Genshin pivot; only the water content inside `connections.glb` changes from photoreal AAA-stack meshes to Genshin cartoon-water meshes.**
+Cross-landmark assets — currently the river-of-life (skills → projects → about), bridges and paths in future — live in **`blender/hall-master.blend`** + **`connections.glb`**, separate from per-landmark assets.
 
 - **`blender/hall-master.blend`** is the planning + cross-landmark authoring source. Imports all per-landmark GLBs at their world POI positions (`HALL_POI_POSITIONS` in `src/landing/sections.ts`) so cross-landmark features can be authored against the actual geometry of all neighbouring landmarks.
 - **Per-landmark GLBs** (`landmark-{about,projects,skills}.glb`) stay self-contained for features that are visually local to one landmark. They are NOT edited inside the master file — they live in their own `.blend` files and the master imports them read-only.
@@ -322,9 +289,9 @@ Cross-landmark assets — currently the river-of-life (skills → projects → a
 
 When adding visually-local features, edit the per-landmark `.blend` + re-export its GLB; the master re-imports it. When adding cross-landmark features, edit `hall-master.blend`, author against the world geometry, export only the new asset selection to `connections.glb`.
 
-## /hall river-of-life (locked 2026-05-14, water language revised 2026-05-15)
+## /hall river-of-life (locked 2026-05-14)
 
-Single winding river (Philosophy B), chevron path through the 3 built landmarks. **The chevron path survives the Genshin pivot; the water language changes from photoreal to cartoon-stylized.**
+Single winding river (Philosophy B), chevron path through the 3 built landmarks.
 
 - **Source:** Skills cliff pool at POI[2] = (-30, _, -6). After Phase 6 rebuild, the source is a Genshin Liyue-style multi-stream painted cascade plunge pool.
 - **First leg:** Arcs NE to Projects POI[1] = (+32, _, +18). ~50m. Cartoon cyan painted water + foam edges.

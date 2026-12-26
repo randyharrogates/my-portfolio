@@ -11,7 +11,7 @@ This skill activates when the user types "qthink" to signal that you should perf
 
 ## Core Principles
 
-When this skill is invoked, you MUST follow these principles:
+Follow these principles:
 
 ### What QTHINK Means - Complete Checklist
 
@@ -40,10 +40,7 @@ When this skill is invoked, you MUST follow these principles:
    - No unnecessary abstraction
    - Fail loudly with clear error messages, never silently
 
-5. **Always follow KISS/YAGNI/DRY principles**:
-   - **KISS**: Keep It Simple, Stupid — straightforward solutions
-   - **YAGNI**: You Aren't Gonna Need It — no speculative features
-   - **DRY**: Don't Repeat Yourself — extract common patterns
+5. **Follow KISS/YAGNI/DRY.**
 
 6. **TypeScript/React conventions**:
    - Imports grouped: React/libraries, then local modules, then CSS

@@ -11,7 +11,7 @@ This skill activates when the user types "qcode" to signal that you should imple
 
 ## Instructions
 
-When this skill is invoked, you MUST follow this workflow:
+Follow this workflow:
 
 ### 1. Rules
 
