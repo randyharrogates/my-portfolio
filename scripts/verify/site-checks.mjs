@@ -28,10 +28,8 @@ const FLAGS = [
 // KNOWN: faults that were on the live site when this script was written
 // (December 2026). They are printed on every run and do not fail it. Fix them and
 // remove them from here; never add to the list to get a pass.
-//  1. /blog's status dot keeps pulsing under "reduce motion".
-//  2. /hall now and then opens blank: the canvas is resized after the WebGPU
+//  1. /hall now and then opens blank: the canvas is resized after the WebGPU
 //     renderer started, and every frame is then rejected.
-const KNOWN_MOTION = { "#/blog": "statusPulse" };
 
 const RECORD_GPU_ERRORS = `
   window.__gpuErrors = [];
@@ -287,9 +285,7 @@ export async function checkSite({ server, root, shots, check, known, note }) {
       await page.goto(home + path);
       await sleep(600);
       const names = await page.evaluate(running);
-      if (path in KNOWN_MOTION) known(`${where}: reduced motion stills /blog's status dot`, !names.includes(KNOWN_MOTION[path]));
-      const other = names.filter((n) => n !== KNOWN_MOTION[path]);
-      if (other.length) moving.push(`/${path.slice(2)}: ${other.join(" ")}`);
+      if (names.length) moving.push(`/${path.slice(2)}: ${names.join(" ")}`);
     }
     check(`${where}: reduced motion stops the animations`, moving.length === 0, "still animating: " + moving.join(", "));
     // Still on /blog: its 3D background must hold still too.

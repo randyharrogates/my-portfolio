@@ -264,6 +264,12 @@
   flex-shrink: 0;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .status-dot {
+    animation: none;
+  }
+}
+
 @keyframes statusPulse {
   0%, 100% { opacity: 1; box-shadow: 0 0 6px rgba(74, 222, 128, 0.5); }
   50%       { opacity: 0.4; box-shadow: 0 0 2px rgba(74, 222, 128, 0.2); }
