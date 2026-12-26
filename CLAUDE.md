@@ -12,6 +12,13 @@ npm run build      # Production build (outputs to build/)
 npm run deploy     # Build and deploy to GitHub Pages (runs predeploy first)
 ```
 
+## Before you change anything
+
+- **What it must do:** `docs/PRODUCT.md` · **how it should look:** `docs/DESIGN.md` · **security:** `docs/SECURITY.md`. This repo is public.
+- **Prove it works:** `npm run verify` (skill: `.claude/skills/verify`). It also fails when the site gets slower or larger. Look at its pictures.
+- **Branches:** work branch → `staging` → `master`. Randy tests on `staging`. `master` moves only when Randy asks, because pushing it deploys the live site.
+- The Architecture section below predates the redesign; where it differs, `docs/PRODUCT.md` and `src/App.tsx` are right.
+
 ## Deployment
 
 This site is deployed to GitHub Pages at https://randyharrogates.github.io/my-portfolio.
