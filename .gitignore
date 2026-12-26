@@ -59,3 +59,5 @@ resume.log
 # Reference image scratch dir
 /sample/
 
+# Claude Code session lock
+/.claude/scheduled_tasks.lock

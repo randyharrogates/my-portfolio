@@ -6,7 +6,7 @@ import { MeshStandardNodeMaterial, MeshBasicNodeMaterial } from "three/webgpu";
 /** Canonical material-conversion pipeline for `/hall` landmarks.
  *
  *  Locked 2026-05-16 against `blender/skills-landmark-bake.blend` as the
- *  reference. See `CLAUDE.md` "/hall GRAPHICS PIPELINE STANDARD" for the
+ *  reference. See `docs/HALL.md` "/hall GRAPHICS PIPELINE STANDARD" for the
  *  full rationale + bake-side standards. Two recipes:
  *
  *    1. `applyStandardLandmarkMaterials` — lit, 3-tier emission. Used by
@@ -22,8 +22,7 @@ import { MeshStandardNodeMaterial, MeshBasicNodeMaterial } from "three/webgpu";
  *
  *  Per-landmark divergence from these two recipes is a smell. If you find
  *  yourself adding "safety belts" (sRGB forcing, force-opaque overrides,
- *  custom emissive scaling), check the bake-side pipeline first: see
- *  `feedback_glb_export_pitfalls.md` in user memory for the 5 known
+ *  custom emissive scaling), check the bake-side pipeline first, for the 5 known
  *  silent-failure modes (packed_files stale, unwired texture drop, sRGB
  *  colorspace mismatch, dev-server 404 cache, bake light tints).
  */

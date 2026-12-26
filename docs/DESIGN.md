@@ -7,7 +7,7 @@ The live values are in `src/site/site.css`; use its variables, not new numbers.
 
 - **The main site** (`src/site/`, scoped under `.rc-site`): everything except `/blog` and `/hall`.
 - **`/blog`**: the older terminal window (`src/App.css`), with a 3D node graph behind it.
-- **`/hall`**: stylised, hand-painted 3D. Its rules are in the `/hall` sections of `CLAUDE.md`.
+- **`/hall`**: stylised, hand-painted 3D. Its rules are in `docs/HALL.md`.
 
 **Decision (Randy, 26 Dec 2026):** `/blog` and `/hall` stay as they are. Do not restyle them, and do not
 compress their models or audio.
