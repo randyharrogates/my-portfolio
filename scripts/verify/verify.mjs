@@ -17,18 +17,16 @@ const root = join(out, "build"); // its own folder: a build made for testing is 
 const shots = join(out, "shots");
 const started = Date.now();
 const failures = [];
-const knownFaults = new Set();
+const skipped = [];
 const elapsed = () => `${Math.round((Date.now() - started) / 1000)}s`;
 
 const check = (name, ok, detail = "") => {
   if (!ok) failures.push(name);
   console.log(`${ok ? "  ok  " : "  FAIL"} ${name}${ok || !detail ? "" : ": " + detail}`);
 };
-// A fault already on the live site: shown every time, but it does not fail the run.
-const known = (name, ok) => {
-  if (ok) return console.log(`  ok   ${name} (fixed: take it off the KNOWN list)`);
-  knownFaults.add(name);
-  console.log(`  KNOWN fault: ${name}`);
+const skip = (name, why) => {
+  skipped.push(name);
+  console.log(`  NOT APPLIED ${name}: ${why}`);
 };
 const note = (text) => console.log(`  note ${text}`);
 const section = (name) => console.log(`\n== ${name} (${elapsed()})`);
@@ -39,11 +37,12 @@ const killChild = () => {
 };
 process.on("exit", killChild);
 for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(signal, () => process.exit(130)); // chrome exits with its pipe
-// A hang is a failure, not a wait.
+// A hang is a failure, not a wait. (A GitHub runner draws the Hall much more slowly.)
+const minutes = process.env.GITHUB_ACTIONS ? 15 : 8;
 setTimeout(() => {
-  console.log("\nFAILED: not finished after 8 minutes");
+  console.log(`\nFAILED: not finished after ${minutes} minutes`);
   process.exit(1);
-}, 8 * 60 * 1000).unref();
+}, minutes * 60 * 1000).unref();
 
 function run(name, command, args, { cwd = repo, env = {} } = {}) {
   return new Promise((resolve) => {
@@ -77,14 +76,15 @@ await mkdir(shots, { recursive: true });
 console.log(`load average at start: ${loadavg().map((n) => n.toFixed(1)).join(" ")}`);
 
 section("unit tests");
-await run("site tests", "npm", ["test", "--", "--watchAll=false"]);
+// The fake address and key take the place of any real ones in .env files or in the shell.
+const fake = { REACT_APP_FIT_API: FAKE_WORKER, REACT_APP_TURNSTILE_SITE_KEY: FAKE_SITE_KEY };
+await run("site tests", "npm", ["test", "--", "--watchAll=false"], { env: fake });
 await run("worker typecheck and tests", "npm", ["run", "check"], { cwd: join(repo, "worker") });
 
 section("production build");
-// The fake address and key take the place of the real ones in .env files, so the
-// build that gets tested has no way to name the live Worker.
+// Built with the fake address, so what gets tested has no way to name the live Worker.
 const built = await run("build (warnings are errors, as in the deploy)", "npm", ["run", "build"], {
-  env: { BUILD_PATH: root, REACT_APP_FIT_API: FAKE_WORKER, REACT_APP_TURNSTILE_SITE_KEY: FAKE_SITE_KEY },
+  env: { BUILD_PATH: root, ...fake },
 });
 
 if (built) {
@@ -92,13 +92,13 @@ if (built) {
     section("speed and size");
     const values = await measure(root);
     const budgets = JSON.parse(await readFile(join(dirname(fileURLToPath(import.meta.url)), "budgets.json"), "utf8"));
-    checkBudgets(values, budgets, check);
+    checkBudgets(values, budgets, check, skip);
     await writeFile(join(out, "measurements.json"), JSON.stringify(values, null, 2) + "\n");
 
     section("the built site in Chrome, desktop and phone");
     const server = await serve(root);
     try {
-      await checkSite({ server, root, shots, check, known, note });
+      await checkSite({ server, root, shots, check, note });
     } finally {
       await server.close();
     }
@@ -109,6 +109,7 @@ if (built) {
 
 console.log(`\npictures: ${shots}`);
 console.log(`load average at end: ${loadavg().map((n) => n.toFixed(1)).join(" ")}, took ${elapsed()}`);
-if (knownFaults.size) console.log(`${knownFaults.size} known faults still there: ${[...knownFaults].join("; ")}`);
-console.log(failures.length ? `FAILED (${failures.length}): ${failures.join("; ")}` : "PASSED");
+if (skipped.length) console.log(`time limits NOT APPLIED to: ${skipped.join("; ")}`);
+const partly = skipped.length ? ` (${skipped.length} time limits not applied, see above)` : "";
+console.log(failures.length ? `FAILED (${failures.length}): ${failures.join("; ")}` : "PASSED" + partly);
 process.exit(failures.length ? 1 : 0);

@@ -21,8 +21,11 @@ It ends in **PASSED** or **FAILED**. Then:
 
 1. **Look at the pictures** in `.verify/shots/`. A pass does not mean a page looks right.
 2. On FAILED, fix the cause. Never loosen a check, raise a limit or add a known fault to get a pass.
-3. `KNOWN fault` lines are old faults on the live site. Report them; do not add to them. One is intermittent
-   (the Hall opening blank), so it shows only on some runs.
+3. `NOT APPLIED` lines are time limits that could not be judged (a busy machine, or a GitHub runner). Say so;
+   do not report them as passed. Run again when the machine is quiet.
+
+On a shared PC with a job queue, start it through the queue so the timings mean something. The deploy workflow
+runs it before every deploy and stops if it fails.
 
 ## Limits on speed and size
 
@@ -43,7 +46,9 @@ three runs, on a shared 12-thread PC at load average 5 to 9:
 - First page: every byte the local server sends for a first visit to `/` on desktop, text gzipped, cache empty.
   Google Fonts are not counted.
 - Times: load event and largest contentful paint in Chrome limited to 10 Mbit/s and 40 ms latency; each run's
-  value is the median of three visits. They compare builds; they are not what a visitor will see.
+  value is the best of three visits. They compare builds; they are not what a visitor will see.
+- A time over its limit fails the run, except on a GitHub runner or when the load is above the number of
+  cores: then it is listed as not applied. Size limits always apply.
 - A limit goes up only when Randy agrees the growth is worth it.
 
 ## What it does not check

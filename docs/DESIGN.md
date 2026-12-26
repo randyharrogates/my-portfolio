@@ -17,8 +17,10 @@ compress their models or audio.
 - **Type:** Bricolage Grotesque for headings, Inter for body, JetBrains Mono for labels and metadata.
 - **Colour:** light and dark token sets on `:root`; follows the system until the visitor uses the switch
   (remembered in the browser). One accent (blue-violet), green for live, amber for warnings.
-- **Proportion:** golden ratio. Two-column splits are 1.618 : 1. Spacing steps are `--s1` to `--s8`
-  (5, 8, 13, 21, 34, 55, 89, 144 px).
+- **Proportion:** golden ratio. A main-and-side page split is 1.618 : 1, with the wider column first (hero,
+  work header, contact) or second (case header, About, section headings). Equal columns are used where the
+  items are peers (hero facts, pillars, card grids), and list rows have fixed side columns. Spacing steps are
+  `--s1` to `--s8` (5, 8, 13, 21, 34, 55, 89, 144 px).
 - **Surfaces:** no flat grounds. Dot grid on the hero, blueprint grid in "project mode" (Work and case
   studies, which also get the breadcrumb bar), dot grid or grain on role-fit panes. One treatment each.
 - **Motion:** short, ease-out to enter (`--ease-out`), ease-in-out to move (`--ease-io`), scale 0.97 on press.
