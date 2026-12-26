@@ -31,8 +31,6 @@ my-portfolio/
 │   │   ├── Skills.tsx + .css   # Skills overview (/skills)
 │   │   ├── Blog.tsx + .css     # Blog posts (/blog)
 │   │   ├── Contact.tsx + .css  # Contact info (/contact)
-│   │   ├── CreditMemo.tsx + .css
-│   │   ├── KybPipeline.tsx + .css
 │   │   └── FineTuning.tsx + .css
 │   ├── index.tsx               # Entry point
 │   └── index.css               # Base styles
