@@ -79,6 +79,17 @@ function deriveTargetFromPath(pathname: string): HallTargetId {
   return "hub";
 }
 
+// R3F cannot configure a Canvas twice at once, and a WebGPU renderer is slow to
+// start: each render in that time configures again. The later runs replace the
+// camera with one that is never sized (and the renderer with one that is never
+// sized either), and the Hall stays blank. So the Canvas is not re-rendered until
+// it has started, and if it re-renders itself it is given the same renderer.
+const SteadyCanvas = React.memo(
+  ({ started, ...props }: React.ComponentProps<typeof Canvas> & { started: boolean }) => <Canvas {...props} />,
+  (_, next) => !next.started,
+);
+const renderers = new WeakMap<HTMLCanvasElement, Promise<import("three").WebGLRenderer>>();
+
 /** The Hall — archipelago exterior landing. Mounted at `/hall`.
  *
  *  Cathedral interior (Hub, Alcoves, Entrance, outer wall) was unmounted
@@ -140,27 +151,32 @@ const HallLandingInner: React.FC = () => {
     ) => {
       const canvas =
         props instanceof HTMLCanvasElement ? props : props.canvas;
-      const [{ WebGPURenderer }, three] = await Promise.all([
-        import("three/webgpu"),
-        import("three"),
-      ]);
-      const renderer = new WebGPURenderer({
-        canvas,
-        antialias: true,
-        powerPreference: "high-performance",
-      });
-      // `PostProcessing.outputColorTransform` reads
-      // `renderer.toneMapping`. ACES (what the WebGL stack used)
-      // crushes the neon palette: saturated magenta horizon
-      // desaturates to red, and the dark rock material falls below
-      // the shadow toe → pure black silhouette. NeutralToneMapping
-      // preserves chroma in highlights, and a small exposure bump
-      // lifts the lightmap rim above the toe so the spire reads.
-      renderer.toneMapping = three.NeutralToneMapping;
-      renderer.toneMappingExposure = 2.2;
-      renderer.outputColorSpace = three.SRGBColorSpace;
-      await renderer.init();
-      return renderer as unknown as import("three").WebGLRenderer;
+      const create = async () => {
+        const [{ WebGPURenderer }, three] = await Promise.all([
+          import("three/webgpu"),
+          import("three"),
+        ]);
+        const renderer = new WebGPURenderer({
+          canvas,
+          antialias: true,
+          powerPreference: "high-performance",
+        });
+        // `PostProcessing.outputColorTransform` reads
+        // `renderer.toneMapping`. ACES (what the WebGL stack used)
+        // crushes the neon palette: saturated magenta horizon
+        // desaturates to red, and the dark rock material falls below
+        // the shadow toe → pure black silhouette. NeutralToneMapping
+        // preserves chroma in highlights, and a small exposure bump
+        // lifts the lightmap rim above the toe so the spire reads.
+        renderer.toneMapping = three.NeutralToneMapping;
+        renderer.toneMappingExposure = 2.2;
+        renderer.outputColorSpace = three.SRGBColorSpace;
+        await renderer.init();
+        return renderer as unknown as import("three").WebGLRenderer;
+      };
+      let renderer = renderers.get(canvas);
+      if (!renderer) renderers.set(canvas, (renderer = create()));
+      return renderer;
     };
   }, [useWebGPU]);
   const { lowFidelity, reportFps, mode: fidMode, setMode: setFidMode } =
@@ -182,6 +198,7 @@ const HallLandingInner: React.FC = () => {
   const [active, setActive] = useState<HallTargetId>(initialTarget);
   const [mapOpen, setMapOpen] = useState(false);
   const [fps, setFps] = useState(0);
+  const [canvasStarted, setCanvasStarted] = useState(false);
   const [transitionEpoch, setTransitionEpoch] = useState(0);
 
   // Boot sequence: first visit only, fly camera through a multi-waypoint
@@ -385,7 +402,9 @@ const HallLandingInner: React.FC = () => {
   return (
     <div className="hall-scene" role="main">
       {probingRenderer ? null : (
-      <Canvas
+      <SteadyCanvas
+        started={canvasStarted}
+        onCreated={() => setCanvasStarted(true)}
         shadows
         dpr={dprCap}
         gl={glFactory ?? { antialias: true, powerPreference: "high-performance" }}
@@ -431,7 +450,7 @@ const HallLandingInner: React.FC = () => {
             }}
           />
         </Suspense>
-      </Canvas>
+      </SteadyCanvas>
       )}
 
       <HUDOverlay

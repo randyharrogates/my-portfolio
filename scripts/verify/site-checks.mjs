@@ -25,20 +25,19 @@ const FLAGS = [
   `--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, ${FONTS.map((h) => "EXCLUDE " + h).join(", ")}`,
 ];
 
-// KNOWN: faults that were on the live site when this script was written
-// (December 2026). They are printed on every run and do not fail it. Fix them and
-// remove them from here; never add to the list to get a pass.
-//  1. /hall now and then opens blank: the canvas is resized after the WebGPU
-//     renderer started, and every frame is then rejected.
-
-const RECORD_GPU_ERRORS = `
+// Counts the WebGPU renderers the Hall creates and keeps their errors, which the
+// console does not show as errors. The pause makes the renderer slow to start, so
+// that a render can always happen while it does.
+const WATCH_GPU = `
+  window.__devices = 0;
   window.__gpuErrors = [];
   const request = window.GPUAdapter?.prototype.requestDevice;
-  if (request) GPUAdapter.prototype.requestDevice = function (...args) {
-    return request.apply(this, args).then((device) => {
-      device.addEventListener("uncapturederror", (e) => window.__gpuErrors.push(e.error.message));
-      return device;
-    });
+  if (request) GPUAdapter.prototype.requestDevice = async function (...args) {
+    window.__devices++;
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    const device = await request.apply(this, args);
+    device.addEventListener("uncapturederror", (e) => window.__gpuErrors.push(e.error.message));
+    return device;
   };`;
 
 const b64 = (text) => Buffer.from(text).toString("base64");
@@ -72,7 +71,7 @@ function interceptor(origin, state) {
   };
 }
 
-export async function checkSite({ server, root, shots, check, known, note }) {
+export async function checkSite({ server, root, shots, check, note }) {
   const replays = JSON.parse(await readFile(join(root, "site/fit/replays.json"), "utf8"));
   const askText = "A made-up answer from the verify script.";
   const state = {
@@ -209,42 +208,40 @@ export async function checkSite({ server, root, shots, check, known, note }) {
     await page.close();
   }
 
-  // The Hall gets a browser of its own: in one that has drawn several pages,
-  // software WebGPU can leave the canvas blank. A blank Hall fails, except for
-  // known fault 3, recognised by its own GPU error and then tried again.
+  // The Hall gets a browser of its own, so that earlier pages cannot affect it.
   async function hall(device) {
     const where = device.name;
-    for (let attempt = 1; ; attempt++) {
-      const browser = await launch(FLAGS);
-      try {
-        const page = await openPage(browser, { ...device, intercept: interceptor(server.origin, state) });
-        await page.send("Page.addScriptToEvaluateOnNewDocument", { source: RECORD_GPU_ERRORS });
-        await page.goto(home + "#/hall");
-        const there = await page.until(() => location.hash.startsWith("#/hall") && !!document.querySelector(".hall-scene canvas"), [], 30000);
+    const browser = await launch(FLAGS);
+    try {
+      const page = await openPage(browser, { ...device, intercept: interceptor(server.origin, state) });
+      await page.send("Page.addScriptToEvaluateOnNewDocument", { source: WATCH_GPU });
+      await page.send("Page.navigate", { url: home + "#/hall" });
+      // Make the page render again while the renderer is starting (M opens and closes the map).
+      await page.until(() => window.__devices > 0, [], 30000);
+      for (let press = 0; press < 2; press++) {
+        await page.evaluate(() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "m" })));
+        await sleep(200);
+      }
+      const there = await page.until(() => location.hash.startsWith("#/hall") && !!document.querySelector(".hall-scene canvas"), [], 30000);
+      check(`${where} /hall: the 3D Hall opens`, there, "no canvas (without WebGPU the Hall sends the visitor home)");
+      if (there) {
+        await page.idle(1500, 90000);
         let scene = { colours: 0, painted: 0 };
         const drawn = () => scene.colours >= 64 && scene.painted > 0.2;
-        if (there) {
-          await page.idle(1500, 90000);
-          for (let tries = 0; tries < 12 && !drawn(); tries++) {
-            await sleep(1000);
-            scene = await page.canvasPixels(join(shots, `${where}-hall-3d.png`));
-          }
+        for (let tries = 0; tries < 15 && !drawn(); tries++) {
+          await sleep(1000);
+          scene = await page.canvasPixels(join(shots, `${where}-hall-3d.png`));
         }
-        const lostRace = there && !drawn() && (await page.evaluate(() => (window.__gpuErrors ?? []).some((m) => m.includes("resolve target"))));
-        if (lostRace) {
-          known(`${where} /hall: now and then opens blank (renderer sized after it started)`, false);
-          if (attempt < 3) continue;
-        }
-        check(`${where} /hall: the 3D Hall opens`, there, "no canvas (without WebGPU the Hall sends the visitor home)");
-        if (there) {
-          check(`${where} /hall: the 3D scene draws`, drawn(), JSON.stringify({ colours: scene.colours, painted: scene.painted, attempt }));
-          await page.shot(join(shots, `${where}-hall.png`));
-        }
-        report(page, `${where} /hall`);
-        return await page.evaluate(() => [...document.querySelectorAll("a")].map((a) => a.getAttribute("href") ?? ""));
-      } finally {
-        await browser.close();
+        check(`${where} /hall: the 3D scene draws`, drawn(), JSON.stringify({ colours: scene.colours, painted: scene.painted }));
+        const gpu = await page.evaluate(() => ({ renderers: window.__devices, errors: [...new Set(window.__gpuErrors)] }));
+        check(`${where} /hall: one renderer for the canvas`, gpu.renderers === 1, `${gpu.renderers} were created`);
+        check(`${where} /hall: no GPU errors`, gpu.errors.length === 0, gpu.errors[0]?.slice(0, 200));
+        await page.shot(join(shots, `${where}-hall.png`));
       }
+      report(page, `${where} /hall`);
+      return await page.evaluate(() => [...document.querySelectorAll("a")].map((a) => a.getAttribute("href") ?? ""));
+    } finally {
+      await browser.close();
     }
   }
 
