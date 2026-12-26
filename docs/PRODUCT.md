@@ -3,6 +3,11 @@
 Randy Chan's portfolio. Static React site on GitHub Pages, plus one Cloudflare Worker for the role-fit agent.
 The source of truth for routes is `src/App.tsx`, and for project content `src/site/data.ts`.
 
+## Who it is for
+
+Recruiters and hiring managers. They should see quickly that Randy fits the role, then open the résumé or
+contact him. (Randy, 26 Dec 2026.)
+
 ## Pages (hash routed: `/#/…`)
 
 | Route | Must do |
