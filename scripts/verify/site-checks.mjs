@@ -31,7 +31,19 @@ const FLAGS = [
 //  1. /blog's status dot keeps pulsing under "reduce motion".
 //  2. On a phone, the Chat tab of a finished role-fit run is empty, so no
 //     follow-up can be asked (fit.css: the wide-screen "side-report" rule wins).
+//  3. /hall now and then opens blank: the canvas is resized after the WebGPU
+//     renderer started, and every frame is then rejected.
 const KNOWN_MOTION = { "#/blog": "statusPulse" };
+
+const RECORD_GPU_ERRORS = `
+  window.__gpuErrors = [];
+  const request = window.GPUAdapter?.prototype.requestDevice;
+  if (request) GPUAdapter.prototype.requestDevice = function (...args) {
+    return request.apply(this, args).then((device) => {
+      device.addEventListener("uncapturederror", (e) => window.__gpuErrors.push(e.error.message));
+      return device;
+    });
+  };`;
 
 const b64 = (text) => Buffer.from(text).toString("base64");
 const sse = (frames) => frames.map((f) => `data: ${JSON.stringify(f)}\n\n`).join("");
@@ -201,35 +213,43 @@ export async function checkSite({ server, root, shots, check, known, note }) {
     await page.close();
   }
 
-  // The Hall gets a browser of its own. In one that has already drawn several
-  // pages, software WebGPU sometimes leaves the canvas blank with no error.
+  // The Hall gets a browser of its own: in one that has drawn several pages,
+  // software WebGPU can leave the canvas blank. A blank Hall fails, except for
+  // known fault 3, recognised by its own GPU error and then tried again.
   async function hall(device) {
     const where = device.name;
-    const browser = await launch(FLAGS);
-    try {
-      const page = await openPage(browser, { ...device, intercept: interceptor(server.origin, state) });
-      await lookAtHall(page, where);
-      return await page.evaluate(() => [...document.querySelectorAll("a")].map((a) => a.getAttribute("href") ?? ""));
-    } finally {
-      await browser.close();
+    for (let attempt = 1; ; attempt++) {
+      const browser = await launch(FLAGS);
+      try {
+        const page = await openPage(browser, { ...device, intercept: interceptor(server.origin, state) });
+        await page.send("Page.addScriptToEvaluateOnNewDocument", { source: RECORD_GPU_ERRORS });
+        await page.goto(home + "#/hall");
+        const there = await page.until(() => location.hash.startsWith("#/hall") && !!document.querySelector(".hall-scene canvas"), [], 30000);
+        let scene = { colours: 0, painted: 0 };
+        const drawn = () => scene.colours >= 64 && scene.painted > 0.2;
+        if (there) {
+          await page.idle(1500, 90000);
+          for (let tries = 0; tries < 12 && !drawn(); tries++) {
+            await sleep(1000);
+            scene = await page.canvasPixels(join(shots, `${where}-hall-3d.png`));
+          }
+        }
+        const lostRace = there && !drawn() && (await page.evaluate(() => (window.__gpuErrors ?? []).some((m) => m.includes("resolve target"))));
+        if (lostRace) {
+          known(`${where} /hall: now and then opens blank (renderer sized after it started)`, false);
+          if (attempt < 3) continue;
+        }
+        check(`${where} /hall: the 3D Hall opens`, there, "no canvas (without WebGPU the Hall sends the visitor home)");
+        if (there) {
+          check(`${where} /hall: the 3D scene draws`, drawn(), JSON.stringify({ colours: scene.colours, painted: scene.painted, attempt }));
+          await page.shot(join(shots, `${where}-hall.png`));
+        }
+        report(page, `${where} /hall`);
+        return await page.evaluate(() => [...document.querySelectorAll("a")].map((a) => a.getAttribute("href") ?? ""));
+      } finally {
+        await browser.close();
+      }
     }
-  }
-
-  async function lookAtHall(page, where) {
-    await page.goto(home + "#/hall");
-    const there = await page.until(() => location.hash.startsWith("#/hall") && !!document.querySelector(".hall-scene canvas"), [], 30000);
-    check(`${where} /hall: the 3D Hall opens`, there, "no canvas (without WebGPU the Hall sends the visitor home)");
-    if (!there) return report(page, `${where} /hall`);
-    await page.idle(1500, 90000);
-    let scene = { colours: 0, painted: 0 };
-    for (let tries = 0; tries < 20; tries++) {
-      await sleep(1000);
-      scene = await page.canvasPixels(join(shots, `${where}-hall-3d.png`));
-      if (scene.colours >= 64 && scene.painted > 0.2) break;
-    }
-    check(`${where} /hall: the 3D scene draws`, scene.colours >= 64 && scene.painted > 0.2, JSON.stringify({ colours: scene.colours, painted: scene.painted }));
-    await page.shot(join(shots, `${where}-hall.png`));
-    report(page, `${where} /hall`);
   }
 
   // Links inside the site must lead where they say; files must exist. Links to

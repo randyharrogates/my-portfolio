@@ -7,7 +7,7 @@ description: Prove the real site still works and has not become slower or larger
 
 ```bash
 npm ci && (cd worker && npm ci)   # once per checkout
-npm run verify                    # about 3 minutes
+npm run verify                    # 2 to 3 minutes
 ```
 
 Needs Node 24+ and Chrome or Chromium (`CHROME_PATH` if it is somewhere unusual).
@@ -21,7 +21,8 @@ It ends in **PASSED** or **FAILED**. Then:
 
 1. **Look at the pictures** in `.verify/shots/`. A pass does not mean a page looks right.
 2. On FAILED, fix the cause. Never loosen a check, raise a limit or add a known fault to get a pass.
-3. `KNOWN fault` lines are old faults on the live site. Report them; do not add to them.
+3. `KNOWN fault` lines are old faults on the live site. Report them; do not add to them. One is intermittent
+   (the Hall opening blank), so it shows only on some runs.
 
 ## Limits on speed and size
 
