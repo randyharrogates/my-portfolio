@@ -27,7 +27,7 @@ interface AboutLandmarkProps {
 
 /** /about landmark — single GLB containing the building + environment
  *  with Cycles-baked lighting + shadows + AO + colour variation baked
- *  into per-asset textures (per `feedback_cycles_bake_workflow.md`).
+ *  into per-asset textures.
  *
  *  Bake groups in `landmark-about.glb`:
  *  - `rocks_baked` — all boulders + small rocks + path stones + pond

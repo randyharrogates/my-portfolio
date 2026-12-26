@@ -19,16 +19,12 @@ Rules here supplement the critical rules in root CLAUDE.md. Only non-obvious, pr
 ## Styling
 
 - **ST-1**: Co-locate CSS with component (`ComponentName.css` next to `ComponentName.tsx`)
-- **ST-2**: Use Bootstrap utility classes for spacing, grid, and common patterns
-- **ST-3**: Terminal aesthetic colors: dark backgrounds, green/amber accents, monospace font
 - **ST-4**: Mobile-first responsive design — test at 320px minimum
 - **ST-5**: No inline styles unless values are dynamic
 
 ## Routing
 
 - **RT-1**: HashRouter only (GitHub Pages requirement — no server-side routing)
-- **RT-2**: New pages require both TABS array entry and Route in `App.tsx`
-- **RT-3**: Use `NavLink` with active class for tab navigation
 
 ## Assets
 

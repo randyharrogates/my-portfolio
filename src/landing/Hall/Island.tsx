@@ -21,7 +21,7 @@ useGLTF.preload(ISLAND_HUB_GLB);
  *
  *  Topology: hybrid plateau preserves every landmark Y=0. Carved features:
  *    - River-of-life chevron channels (skills→projects→about) per locked
- *      /hall river-of-life spec, with projects split-rejoin island
+ *      /hall river-of-life spec (docs/HALL.md), with projects split-rejoin island
  *    - About pond integration (smooth depression around POI[0])
  *    - Contact harbor bay carved into south rim (with harbor mouth opening
  *      to disc outer edge)
