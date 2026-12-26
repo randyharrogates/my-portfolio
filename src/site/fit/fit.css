@@ -58,7 +58,9 @@
 .rc-site .fit-chat{flex:1 1 0; animation:fitIn .3s var(--ease-out)}
 .rc-site .fit-stage.open .fit-report, .rc-site .fit-stage.open .fit-chat{flex:1 1 100%}
 .rc-site .fit-stage.open .fit-chat{max-height:calc(100vh - 233px)}
-.rc-site .fit-stage.running .fit-chat, .rc-site .fit-stage.open.done.side-report .fit-chat, .rc-site .fit-stage.open.done.side-chat .fit-report{display:none}
+.rc-site .fit-stage.running .fit-chat{display:none}
+/* The Report/Chat switch beside the graph exists on wide screens only: a phone has its own tabs, which this must not override. */
+@media not all and (max-width: 959px){.rc-site .fit-stage.open.done.side-report .fit-chat, .rc-site .fit-stage.open.done.side-chat .fit-report{display:none}}
 .rc-site .fit-seg{position:relative; display:inline-grid; grid-template-columns:repeat(var(--n),minmax(0,1fr)); background:var(--line); border-radius:13px; padding:var(--s1)}
 .rc-site .fit-seg.wide{display:grid; flex:1 1 100%}
 .rc-site .fit-tabs{display:none}

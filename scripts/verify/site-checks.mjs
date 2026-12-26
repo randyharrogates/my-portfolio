@@ -29,9 +29,7 @@ const FLAGS = [
 // (December 2026). They are printed on every run and do not fail it. Fix them and
 // remove them from here; never add to the list to get a pass.
 //  1. /blog's status dot keeps pulsing under "reduce motion".
-//  2. On a phone, the Chat tab of a finished role-fit run is empty, so no
-//     follow-up can be asked (fit.css: the wide-screen "side-report" rule wins).
-//  3. /hall now and then opens blank: the canvas is resized after the WebGPU
+//  2. /hall now and then opens blank: the canvas is resized after the WebGPU
 //     renderer started, and every frame is then rejected.
 const KNOWN_MOTION = { "#/blog": "statusPulse" };
 
@@ -347,17 +345,18 @@ export async function checkSite({ server, root, shots, check, known, note }) {
     check(`${where} fake worker: a run finishes`, await page.until(() => document.querySelector(".fit-tally")), "no finished report");
     check(`${where} fake worker: the run sent the human check`, state.calls.some((c) => c.path === "/run" && c.body.includes("verify-token")), "no token in /run");
     // A phone shows one pane at a time: open the conversation first.
-    if (device.mobile) await page.evaluate(() => [...document.querySelectorAll(".fit-tabs button")].find((b) => b.textContent === "Chat")?.click());
-    const canType = await page.until(() => document.querySelector("#fit-q")?.offsetParent, [], 2000);
+    const tab = (name) => page.evaluate((n) => [...document.querySelectorAll(".fit-tabs button")].find((b) => b.textContent === n)?.click(), name);
+    if (device.mobile) await tab("Chat");
+    const canType = await page.until(() => !!document.querySelector("#fit-q")?.offsetParent, [], 2000);
+    check(`${where} fake worker: the conversation is shown after a run`, canType, "the question box is hidden");
+    await page.evaluate(() => document.querySelector("#fit-q")?.focus());
+    await page.send("Input.insertText", { text: "What did you build with MCP?" });
+    await page.evaluate(() => document.querySelector(".fit-ask button")?.click());
+    check(`${where} fake worker: a follow-up is answered`, await page.until((t) => document.querySelector(".fit-chat")?.offsetParent && document.querySelector(".fit-chat").textContent.includes(t), [askText]), "no answer on screen");
     if (device.mobile) {
-      // Known fault, see KNOWN below: the pane stays hidden on a phone after a run.
-      known(`${where}: the Chat tab shows the conversation after a run`, Boolean(canType));
-    } else check(`${where} fake worker: the question box is shown`, Boolean(canType), "hidden");
-    if (canType) {
-      await page.evaluate(() => document.querySelector("#fit-q").focus());
-      await page.send("Input.insertText", { text: "What did you build with MCP?" });
-      await page.evaluate(() => document.querySelector(".fit-ask button")?.click());
-      check(`${where} fake worker: a follow-up is answered`, await page.until((t) => document.body.textContent.includes(t), [askText]), "no answer");
+      await page.shot(join(shots, `${where}-fit-chat.png`));
+      await tab("Report");
+      check(`${where} fake worker: the report is still there after a question`, await page.until(() => !!document.querySelector(".fit-report")?.offsetParent, [], 2000), "hidden");
     }
     await page.shot(join(shots, `${where}-fit-live.png`));
     report(page, `${where} fake worker`);
