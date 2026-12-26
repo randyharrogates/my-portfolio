@@ -1,0 +1,10 @@
+{
+  "firstPageBytes": 343000,
+  "loadMs": 280,
+  "largestPaintMs": 340,
+  "allJsGzipBytes": 666000,
+  "largestJsGzipBytes": 269000,
+  "largestImageBytes": 7600000,
+  "largestFileBytes": 14700000,
+  "buildBytes": 123000000
+}

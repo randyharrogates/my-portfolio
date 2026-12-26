@@ -21,10 +21,10 @@
 		"start": "react-scripts start",
 		"build": "react-scripts build",
 		"test": "react-scripts test",
+		"verify": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/verify/verify.mjs",
 		"eject": "react-scripts eject",
 		"predeploy": "npm run build",
-		"deploy": "gh-pages -d build",
-		"encrypt-diagrams": "node scripts/encrypt-diagrams.mjs"
+		"deploy": "gh-pages -d build"
 	},
 	"eslintConfig": {
 		"extends": [
