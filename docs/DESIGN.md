@@ -9,6 +9,9 @@ The live values are in `src/site/site.css`; use its variables, not new numbers.
 - **`/blog`**: the older terminal window (`src/App.css`), with a 3D node graph behind it.
 - **`/hall`**: stylised, hand-painted 3D. Its rules are in the `/hall` sections of `CLAUDE.md`.
 
+**Decision (Randy, 26 Dec 2026):** `/blog` and `/hall` stay as they are. Do not restyle them, and do not
+compress their models or audio.
+
 ## Main site
 
 - **Type:** Bricolage Grotesque for headings, Inter for body, JetBrains Mono for labels and metadata.
